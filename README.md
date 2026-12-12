@@ -1,0 +1,70 @@
+# embodied-starter
+
+MuJoCo 仿真的最小可运行集合。每个脚本都能单独跑，用来验证「Python → MuJoCo → 物理引擎」这条链路是否通畅。
+
+## 环境
+
+- Ubuntu 22.04（WSL2）
+- Python 3.10
+- MuJoCo 3.17.0
+
+## 快速开始
+
+```bash
+pip install -r requirements.txt
+
+python3 info.py     # 读模型：刚体数 / 关节数 / 质量
+python3 fall.py     # 看方块从 2 米落下、砸地、弹跳、静止
+```
+
+## 脚本
+
+| 脚本 | 做什么 | 验证了什么 |
+|---|---|---|
+| `info.py` | 加载 MJCF 模型，打印 `nbody` / `njnt` / `body_mass` | 「半边长 → 体积 → 质量」的自动计算 |
+| `fall.py` | 红色方块从 2 米落下，砸地面弹跳后静止 | `freejoint` 赋予自由度、`plane` 提供碰撞面、重力积分 |
+
+## 演示
+
+[▶ 点击查看演示视频](media/fall.mp4)
+
+方块中心最终停在 `z = 0.100` —— 正好是它的半边长（方块中心离地 = 半边长）。
+
+## 模型
+
+```xml
+<mujoco>
+  <worldbody>
+    <geom name="floor" type="plane" size="5 5 0.1" rgba="0.9 0.9 0.9 1"/>
+    <body name="box" pos="0 0 2">
+      <freejoint/>
+      <geom type="box" size="0.1 0.1 0.1" rgba="0.8 0.2 0.2 1"/>
+    </body>
+  </worldbody>
+</mujoco>
+```
+
+三个容易踩的点：
+
+1. **`size` 是半边长** —— `0.1` 意味着边长 0.2 米，体积 `0.2³ = 0.008 m³`
+2. **质量是算出来的** —— 默认密度 1000 kg/m³，`0.008 × 1000 = 8 kg`（不是 1 kg）
+3. **没有 `plane` 就没有地面** —— 方块会一路掉到负无穷，`qpos[2]` 永远不收敛
+
+## 目录
+
+```
+.
+├── info.py           读模型
+├── fall.py           落体 + 碰撞
+├── media/
+│   └── fall.mp4      演示录像
+├── requirements.txt
+└── README.md
+```
+
+## 路线
+
+- [x] MuJoCo 装好，读模型、看落体
+- [ ] ROS2 Humble + turtlesim（节点 / 话题 / 消息）
+- [ ] 机械臂关节控制（伸出 → 抓取 → 收回）
+- [ ] LangGraph + MuJoCo 任务规划闭环
