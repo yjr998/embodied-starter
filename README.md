@@ -1,12 +1,13 @@
 # embodied-starter
 
-MuJoCo 仿真的最小可运行集合。每个脚本都能单独跑，用来验证「Python → MuJoCo → 物理引擎」这条链路是否通畅。
+MuJoCo 仿真 + ROS2 的最小可运行集合。每个脚本都能单独跑，用来验证「Python → MuJoCo → 物理引擎」和「rclpy → ROS2 话题 → 差速运动」这两条链路。
 
 ## 环境
 
 - Ubuntu 22.04（WSL2）
 - Python 3.10
 - MuJoCo 3.17.0
+- ROS2 Humble（turtlesim）
 
 ## 快速开始
 
@@ -15,7 +16,13 @@ pip install -r requirements.txt
 
 python3 info.py     # 读模型：刚体数 / 关节数 / 质量
 python3 fall.py     # 看方块从 2 米落下、砸地、弹跳、静止
+
+# ROS2 部分（另开一个终端先跑 turtlesim）
+ros2 run turtlesim turtlesim_node
+python3 square.py   # 往 /turtle1/cmd_vel 发 Twist，让乌龟画 2 米正方形
 ```
+
+> `square.py` 需要系统已装 ROS2 Humble（`source /opt/ros/humble/setup.bash`）。
 
 ## 脚本
 
@@ -23,12 +30,15 @@ python3 fall.py     # 看方块从 2 米落下、砸地、弹跳、静止
 |---|---|---|
 | `info.py` | 加载 MJCF 模型，打印 `nbody` / `njnt` / `body_mass` | 「半边长 → 体积 → 质量」的自动计算 |
 | `fall.py` | 红色方块从 2 米落下，砸地面弹跳后静止 | `freejoint` 赋予自由度、`plane` 提供碰撞面、重力积分 |
+| `square.py` | 往 `/turtle1/cmd_vel` 发 Twist，让乌龟走 2 米正方形 | ROS2 节点 / 话题 / Twist 消息；开环时间控制（实测闭合误差 0.015 mm） |
 
 ## 演示
 
 [▶ 点击查看演示视频](media/fall.mp4)
 
 方块中心最终停在 `z = 0.100` —— 正好是它的半边长（方块中心离地 = 半边长）。
+
+![turtlesim 画方](media/square.png)
 
 ## 模型
 
@@ -56,8 +66,10 @@ python3 fall.py     # 看方块从 2 米落下、砸地、弹跳、静止
 .
 ├── info.py           读模型
 ├── fall.py           落体 + 碰撞
+├── square.py         ROS2 节点：发 Twist 让乌龟画方
 ├── media/
-│   └── fall.mp4      演示录像
+│   ├── fall.mp4      演示录像
+│   └── square.png    turtlesim 画方
 ├── requirements.txt
 └── README.md
 ```
@@ -65,6 +77,6 @@ python3 fall.py     # 看方块从 2 米落下、砸地、弹跳、静止
 ## 路线
 
 - [x] MuJoCo 装好，读模型、看落体
-- [ ] ROS2 Humble + turtlesim（节点 / 话题 / 消息）
+- [x] ROS2 Humble + turtlesim（节点 / 话题 / 消息）
 - [ ] 机械臂关节控制（伸出 → 抓取 → 收回）
 - [ ] LangGraph + MuJoCo 任务规划闭环
