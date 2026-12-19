@@ -8,6 +8,7 @@ MuJoCo 仿真 + ROS2 的最小可运行集合。每个脚本都能单独跑，�
 - Python 3.10
 - MuJoCo 3.17.0
 - ROS2 Humble（turtlesim）
+- mujoco-menagerie（UR5e 模型，按需下载）
 
 ## 快速开始
 
@@ -20,6 +21,9 @@ python3 fall.py     # 看方块从 2 米落下、砸地、弹跳、静止
 # ROS2 部分（另开一个终端先跑 turtlesim）
 ros2 run turtlesim turtlesim_node
 python3 square.py   # 往 /turtle1/cmd_vel 发 Twist，让乌龟画 2 米正方形
+
+# 机械臂 UR5e（第一次会下载 2.6 MB 的模型）
+python3 ur5e_arm.py # 伸出 → 抓取 → 收回
 ```
 
 > `square.py` 需要系统已装 ROS2 Humble（`source /opt/ros/humble/setup.bash`）。
@@ -31,6 +35,7 @@ python3 square.py   # 往 /turtle1/cmd_vel 发 Twist，让乌龟画 2 米正方�
 | `info.py` | 加载 MJCF 模型，打印 `nbody` / `njnt` / `body_mass` | 「半边长 → 体积 → 质量」的自动计算 |
 | `fall.py` | 红色方块从 2 米落下，砸地面弹跳后静止 | `freejoint` 赋予自由度、`plane` 提供碰撞面、重力积分 |
 | `square.py` | 往 `/turtle1/cmd_vel` 发 Twist，让乌龟走 2 米正方形 | ROS2 节点 / 话题 / Twist 消息；开环时间控制（实测闭合误差 0.015 mm） |
+| `ur5e_arm.py` | UR5e 机械臂 6 关节：伸出 → 抓取 → 收回（线性插值 400 步/段） | 位置伺服 `data.ctrl`、关键帧 home、轨迹插值 |
 
 ## 演示
 
@@ -39,6 +44,8 @@ python3 square.py   # 往 /turtle1/cmd_vel 发 Twist，让乌龟画 2 米正方�
 方块中心最终停在 `z = 0.100` —— 正好是它的半边长（方块中心离地 = 半边长）。
 
 ![turtlesim 画方](media/square.png)
+
+[▶ 点击查看 UR5e 机械臂演示视频](media/ur5e.mp4)
 
 ## 模型
 
@@ -67,9 +74,11 @@ python3 square.py   # 往 /turtle1/cmd_vel 发 Twist，让乌龟画 2 米正方�
 ├── info.py           读模型
 ├── fall.py           落体 + 碰撞
 ├── square.py         ROS2 节点：发 Twist 让乌龟画方
+├── ur5e_arm.py       UR5e 机械臂：伸出 → 抓取 → 收回
 ├── media/
 │   ├── fall.mp4      演示录像
-│   └── square.png    turtlesim 画方
+│   ├── square.png    turtlesim 画方
+│   └── ur5e.mp4      UR5e 三段动作
 ├── requirements.txt
 └── README.md
 ```
@@ -78,5 +87,5 @@ python3 square.py   # 往 /turtle1/cmd_vel 发 Twist，让乌龟画 2 米正方�
 
 - [x] MuJoCo 装好，读模型、看落体
 - [x] ROS2 Humble + turtlesim（节点 / 话题 / 消息）
-- [ ] 机械臂关节控制（伸出 → 抓取 → 收回）
+- [x] 机械臂关节控制（伸出 → 抓取 → 收回）
 - [ ] LangGraph + MuJoCo 任务规划闭环
