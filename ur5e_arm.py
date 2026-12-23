@@ -33,7 +33,7 @@ def move_to(target, steps=400):
 # 三个姿态：每个都是 6 个数 = 6 个关节的目标角
 HOME = model.key_qpos[0].copy()     # 模型自带的 home（就是上面那个 keyframe）
 REACH = np.array([-1.5708, -0.6, 1.0, -1.9, -1.5708, 0.0])   # 伸出
-GRASP = np.array([-1.5708, -0.2, 0.8, -2.2, -1.5708, 0.0])   # 抓取位置
+GRASP = np.array([-1.5708, -0.2, 0.8, -2.2, -1.5708, 0.0])   # 预抓取位（无物体/夹爪闭环）
 
 # with 上下文管理器：进入这一行 = 开窗口；离开这个块（缩进结束）= 自动关窗口
 with mujoco.viewer.launch_passive(model, data) as viewer:
@@ -41,7 +41,7 @@ with mujoco.viewer.launch_passive(model, data) as viewer:
     #   但 move_to 里用 viewer 没问题 —— Python 的函数是「调用时」才去找名字，
     #   真调 move_to(REACH) 时 viewer 已经存在了（所以顺序不能反）
     move_to(REACH)      # ① 伸出
-    move_to(GRASP)      # ② 抓取位置
+    move_to(GRASP)      # ② 预抓取位
     move_to(HOME)       # ③ 收回
 
     while viewer.is_running():      # 让窗口一直开着，等你关掉（也给你录屏留时间）

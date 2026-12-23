@@ -1,1 +1,4 @@
 mujoco==3.17.0
+mujoco-menagerie==2026.12.0
+numpy==2.2.6
+# rclpy / geometry_msgs 由 ROS2 Humble（apt）提供，不通过 pip 安装

@@ -10,7 +10,7 @@ def main():
     pub = node.create_publisher(Twist, '/turtle1/cmd_vel', 10)
 
     forward = Twist()
-    forward.linear.x = 2.0          # 直走：2 米/秒
+    forward.linear.x = 2.0          # 直走：2 仿真单位/秒（turtlesim 单位不是米）
 
     turn = Twist()
     turn.angular.z = 1.5708         # 左转：1.57 弧度/秒（= 90°/秒）
