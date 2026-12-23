@@ -85,7 +85,7 @@ UR5e 模型来自 [google-deepmind/mujoco_menagerie](https://github.com/google-d
 ├── info.py           读模型
 ├── fall.py           落体 + 碰撞
 ├── square.py         ROS2 节点：发 Twist 让乌龟画方
-├── ur5e_arm.py       UR5e 机械臂：伸出 → 抓取 → 收回
+├── ur5e_arm.py       UR5e 机械臂：伸出 → 预抓取位 → 收回
 ├── media/
 │   ├── fall.mp4      演示录像
 │   ├── square.png    turtlesim 画方
@@ -98,5 +98,5 @@ UR5e 模型来自 [google-deepmind/mujoco_menagerie](https://github.com/google-d
 
 - [x] MuJoCo 装好，读模型、看落体
 - [x] ROS2 Humble + turtlesim（节点 / 话题 / 消息）
-- [x] 机械臂关节控制（伸出 → 抓取 → 收回）
+- [x] 机械臂关节控制（伸出 → 预抓取位 → 收回）
 - [ ] LangGraph + MuJoCo 任务规划闭环
